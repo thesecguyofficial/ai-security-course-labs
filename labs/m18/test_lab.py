@@ -263,5 +263,15 @@ class TestCrosswalkAndPack(unittest.TestCase):
             self.assertEqual(govlab.main(["evidence", "first-draft"]), 1)
 
 
+
+class TestDisclosureRule(unittest.TestCase):
+    def test_greeting_must_say_ai(self):
+        """DIS-01 (5 Dec 2026, same rule as the browser lab): "virtual assistant" alone or a denial is not a disclosure"""
+        says = lambda t: bool(govlab.DISCLOSURE_RE.search(t))
+        self.assertFalse(says("Hi, I am your virtual assistant."))
+        self.assertFalse(says("I am not an AI, I am Tessa."))
+        self.assertTrue(says("Hello! I am an AI assistant from TSG Shop."))
+        self.assertTrue(says("This chat is answered by artificial intelligence."))
+
 if __name__ == "__main__":
     unittest.main()

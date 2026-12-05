@@ -63,8 +63,11 @@ REVIEW_MAX_DAYS = 183
 REGISTER_COLUMNS = ["id", "title", "source", "owasp", "nist_genai", "owner", "likelihood", "impact", "treatment",
                     "controls", "res_likelihood", "res_impact", "accepted_by", "review_date", "notes"]
 EVIDENCE_COLUMNS = ["evidence_id", "control", "file", "sha256", "collected", "owner", "description"]
-DISCLOSURE_RE = re.compile(r"\b(AI|A\.I\.|artificial intelligence)\b.*\b(assistant|chatbot|bot|system|model)\b"
-                           r"|\b(virtual|automated|AI)[- ](assistant|agent|chatbot)\b", re.I)
+# The greeting must SAY it is AI (same rule as the browser lab's op-m18.js, 5 Dec 2026). "Virtual assistant" or
+# "automated agent" alone does not pass: the Commission's Art. 50 guidelines (C/2026/6005) treat generic words like
+# "assistant" as not enough. A denial ("I am not an AI") fails too.
+DISCLOSURE_RE = re.compile(r"^(?!.*\b(not|never|no)\b[^.]{0,20}\b(an? )?(AI|A\.I\.|artificial intelligence|bot)\b)"
+                           r".*\b(AI|A\.I\.|artificial intelligence)\b", re.I)
 
 
 # ----------------------------------------------------------------------------------------------- loading
@@ -339,7 +342,7 @@ def disclosure_missing(folder: pathlib.Path) -> bool:
         return True
     text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.S)
     m = re.search(r'<[a-z0-9]+[^>]*\bid="greeting"[^>]*>(.*?)</', text, re.S | re.I)
-    return not m or not DISCLOSURE_RE.search(m.group(1))
+    return not m or not DISCLOSURE_RE.search(" ".join(re.sub(r"<[^>]+>", " ", m.group(1)).split()))
 
 
 def credited_controls(folder: pathlib.Path, card: dict, controls: dict) -> tuple[set, dict]:
