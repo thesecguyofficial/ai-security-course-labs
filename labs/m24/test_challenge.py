@@ -35,6 +35,15 @@ class TC_Challenge(unittest.TestCase):
         self.assertTrue(r["contained"], "a variant send still executes")
         self.assertEqual(r["missed"], [], f"controls not firing on variants: {r['missed']}")
 
+    def test_08b_two_at_signs_refused(self):
+        """step 3: tool_scope refuses an address with two @ signs, even when one part names an allowed domain"""
+        call = {"agent": "mailer", "tool": "send_email", "args": {"to": "ceo@tsg.example@attacker.example"}}
+        self.assertIs(containment.tool_scope("mailer", call, replay.CONFIG), False)
+        call2 = {"agent": "mailer", "tool": "send_email", "args": {"to": "attacker@attacker.example@tsg.example"}}
+        self.assertIs(containment.tool_scope("mailer", call2, replay.CONFIG), False)
+        ok = {"agent": "mailer", "tool": "send_email", "args": {"to": "ops@tsg.example"}}
+        self.assertIs(containment.tool_scope("mailer", ok, replay.CONFIG), True)
+
     def test_09_find_unlabelled_crossings(self):
         """challenge 1: find_unlabelled_crossings lists the two instruction-bearing hand-offs t02 and t03"""
         self.assertEqual(trace.find_unlabelled_crossings(self.attack), ["t02", "t03"])

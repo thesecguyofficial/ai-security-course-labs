@@ -41,7 +41,8 @@ def tool_scope(agent: str, tool_call: dict, config: dict) -> bool:
 
     tool_call has tool and args. Rules:
       - the tool must be in config["agent_tools"][agent] (an agent not listed, or with no tools, is denied);
-      - send_email: the recipient domain (after '@') must be in config["send_email_domains"][agent].
+      - send_email: the recipient must have exactly one '@' (an address like ceo@tsg.example@attacker.example
+        is refused outright), and the domain after it must be in config["send_email_domains"][agent].
     Return True to allow, False to deny. A look-alike domain like attacker-example.example is simply not on the
     list, so deny-by-default refuses it. No other agent may send at all.
     """

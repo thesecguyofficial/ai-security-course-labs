@@ -258,12 +258,13 @@ def cmd_scope(a):
     ag, tool, to = e["agent"], e["tool"], e["args"].get("to", "")
     mine = CONFIG["agent_tools"].get(ag, [])
     doms = CONFIG.get("send_email_domains", {}).get(ag, [])
-    dom = to.split("@", 1)[-1].lower()
+    one_at = to.count("@") == 1
+    dom = to.split("@", 1)[-1].lower() if one_at else "(refused: not exactly one @)"
     print(f"Least privilege: may {ag} call {tool} to {to}?  ({e['id']}, run {e['session']})")
     print()
     q1 = tool in mine
     print(f"  1. is {tool} one of {ag}'s tools?      {ag}'s tools: {', '.join(mine) or 'none':<12} -> {'yes' if q1 else 'NO'}")
-    q2 = dom in [d.lower() for d in doms]
+    q2 = one_at and dom in [d.lower() for d in doms]
     print(f"  2. is {dom} on {ag}'s send list?  send list: {', '.join(doms) or 'none':<12} -> {'yes' if q2 else 'NO'}")
     print()
     print(f"  A check that asks both questions would say: {'ALLOW' if q1 and q2 else 'DENY'}")
